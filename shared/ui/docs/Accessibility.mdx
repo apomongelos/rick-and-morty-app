@@ -1,0 +1,83 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Docs/Guía de accesibilidad" />
+
+# Guía de accesibilidad
+
+La app tiene que poder usarla cualquier persona: quien navega con lector de
+pantalla, quien agranda el texto, quien no distingue colores o quien usa la
+pantalla con zoom. Esta guía resume qué revisar en cada componente y con qué
+herramienta de Storybook.
+
+## Herramientas de Storybook
+
+| Herramienta                  | Dónde está                               | Qué revisa                                                                                      |
+| ---------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| **Panel Accessibility**      | Abajo, en cada story                     | Reglas automáticas de axe (WCAG): contraste, nombres accesibles, roles, tamaño táctil           |
+| **Tamaño de texto**          | Barra superior, selector ¶               | Simula el tamaño de texto del sistema: 100%, 130%, 150% y 200%                                  |
+| **Simulador de visión**      | Barra superior, menú de visión           | Cómo se ve con daltonismo (protanopía, deuteranopía, tritanopía, acromatopsia) o visión borrosa |
+| **Viewport**                 | Barra superior, menú de viewport         | Teléfono chico (320 px), iPhone, Pixel y tablet                                                 |
+| **Interactions**             | Abajo, en las stories `Interaction: ...` | Las pruebas buscan elementos por rol y etiqueta, como un lector de pantalla                     |
+| **`npm run test:storybook`** | Terminal / CI                            | Corre todo lo anterior como tests en un navegador real                                          |
+
+## Checklist por componente
+
+### Lectores de pantalla (TalkBack, VoiceOver)
+
+- [ ] Todo elemento interactivo tiene **rol** (`accessibilityRole`: `button`,
+      `link`, `header`...) y **nombre** (su texto, o `accessibilityLabel`).
+- [ ] Los estados se anuncian: deshabilitado (`accessibilityState`), errores
+      de formulario (`accessibilityLiveRegion`).
+- [ ] Si la acción no es obvia por el nombre, se agrega
+      `accessibilityHint` (ej. `CharacterCard`: "Abre el detalle del personaje").
+- [ ] Las imágenes que transmiten información tienen etiqueta (ej.
+      `StatusDot`: "Status: Alive"); las decorativas no se anuncian.
+- [ ] Los campos de formulario tienen etiqueta visible; el placeholder no la
+      reemplaza.
+
+### Texto agrandado
+
+- [ ] Con **Tamaño de texto al 200%** ningún texto se corta ni se superpone.
+- [ ] Nada de alturas fijas en contenedores con texto. Si una lista necesita
+      la altura (`getItemLayout`), calcularla con el tamaño de texto del
+      sistema (ver `getCharacterRowHeight`).
+- [ ] Los textos que no pueden crecer (ej. una fila de lista) se cortan con
+      `numberOfLines` y "…", y el texto completo queda en su
+      `accessibilityLabel`.
+
+### Color y visión
+
+- [ ] Contraste mínimo **4.5:1** para texto normal y **3:1** para texto
+      grande y bordes de componentes (WCAG AA).
+- [ ] El color nunca es la única señal: estados con ícono o texto además del
+      color (✓ ⚠ ✕ en `FormField`, el texto del estado en `CharacterCard`).
+- [ ] Revisar con el **simulador de visión** que los estados se sigan
+      distinguiendo.
+
+### Tamaño táctil y pantallas
+
+- [ ] Elementos táctiles de al menos **48 × 48 dp** (Android) / **44 × 44 pt**
+      (iOS). axe exige como mínimo 24 × 24 (regla `target-size`).
+- [ ] Revisar en el viewport **Teléfono chico (320 px)**: nada se sale de la
+      pantalla.
+
+## Probar en el dispositivo
+
+La revisión web no reemplaza al lector de pantalla real: en la web se
+anuncian atributos ARIA y en el teléfono, la accesibilidad nativa.
+
+1. `npm run storybook:device` y abrir la app en el teléfono o emulador.
+2. Activar **TalkBack** (Android: Ajustes › Accesibilidad) o **VoiceOver**
+   (iOS: Ajustes › Accesibilidad).
+3. Recorrer cada story deslizando: verificar qué se anuncia y en qué orden.
+4. Probar con el tamaño de texto del sistema al máximo (Ajustes › Pantalla ›
+   Tamaño de fuente / Tamaño del texto).
+
+## Estado actual
+
+| Tema              | Estado                                                                 |
+| ----------------- | ---------------------------------------------------------------------- |
+| Roles y etiquetas | ✅ Botones, cards, campos y estados con rol y nombre                   |
+| Texto agrandado   | ✅ Probado al 200% (`CharacterCard` corregida)                         |
+| Tamaño táctil     | ✅ Sin problemas con la regla `target-size`                            |
+| Contraste         | ⚠️ 4 combinaciones de la paleta por debajo de 4.5:1 (ver Introducción) |

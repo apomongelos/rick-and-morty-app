@@ -1,0 +1,151 @@
+import {
+  ColorItem,
+  ColorPalette,
+  Meta,
+  Typeset,
+} from '@storybook/addon-docs/blocks';
+
+import { lightColors } from '../theme/colors';
+import { defaultTypography } from '../theme/typography';
+
+<Meta title="Docs/Introducción" />
+
+# Rick & Morty UI
+
+Este Storybook es el catálogo de los componentes de la app. Cada componente se
+puede ver aislado, sin levantar la app ni depender de la API, en todos sus
+estados.
+
+## Cómo recorrerlo
+
+- **Sidebar:** los componentes están ordenados por nivel de Atomic Design:
+  `Atoms` (piezas mínimas), `Molecules` (combinaciones simples) y componentes
+  de cada módulo (`Characters`).
+- **Docs:** la primera entrada de cada componente es su documentación,
+  generada automáticamente: descripción, tabla de props y todas las variantes.
+- **Controls:** en cada story se pueden cambiar las props en vivo (texto,
+  variante, color, tamaño) y ver el resultado al instante.
+- **Actions:** los eventos (`onPress`) quedan registrados en el panel Actions.
+- **Interactions:** las stories `Interaction: ...` se ejecutan solas: tocan el
+  componente y verifican el resultado. Los pasos se ven en el panel Interactions.
+- **Accessibility:** cada story se revisa con reglas de accesibilidad (axe).
+  Las violaciones aparecen en el panel Accessibility.
+
+## Qué aporta al proyecto
+
+| Necesidad                            | Cómo lo resuelve Storybook                                                 |
+| ------------------------------------ | -------------------------------------------------------------------------- |
+| Revisar UI con producto y diseño     | Un link con todos los componentes y estados, sin instalar la app           |
+| Desarrollar componentes aislados     | Cada estado (error, vacío, deshabilitado) se ve sin reproducirlo en la app |
+| Documentación que no se desactualiza | Las props y descripciones salen del código (TypeScript + JSDoc)            |
+| Detectar regresiones                 | Cada story corre como test en un navegador real (`npm run test:storybook`) |
+| Accesibilidad                        | Revisión automática de contraste, roles y labels en cada componente        |
+| Probar en el dispositivo             | Las mismas stories corren on device (`npm run storybook:device`)           |
+
+## Paleta
+
+Colores del tema (`shared/ui/theme/colors.ts`), agrupados por rol.
+
+<ColorPalette>
+  <ColorItem
+    title="Primary"
+    subtitle="Verde portal: acción principal"
+    colors={{
+      primary: lightColors.primary,
+      onPrimary: lightColors.onPrimary,
+      primaryContainer: lightColors.primaryContainer,
+      onPrimaryContainer: lightColors.onPrimaryContainer,
+    }}
+  />
+  <ColorItem
+    title="Secondary"
+    subtitle="Azul espacial: acciones alternativas"
+    colors={{
+      secondary: lightColors.secondary,
+      onSecondary: lightColors.onSecondary,
+      secondaryContainer: lightColors.secondaryContainer,
+      onSecondaryContainer: lightColors.onSecondaryContainer,
+    }}
+  />
+  <ColorItem
+    title="Estados"
+    subtitle="Success, warning, error e info"
+    colors={{
+      success: lightColors.success,
+      warning: lightColors.warning,
+      error: lightColors.error,
+      info: lightColors.info,
+    }}
+  />
+  <ColorItem
+    title="Superficies"
+    subtitle="Fondos y elevaciones"
+    colors={{
+      background: lightColors.background,
+      surface: lightColors.surface,
+      surface1: lightColors.surface1,
+      surface2: lightColors.surface2,
+      surface3: lightColors.surface3,
+      surfaceVariant: lightColors.surfaceVariant,
+    }}
+  />
+</ColorPalette>
+
+### Hallazgos de accesibilidad
+
+La revisión automática ya encontró combinaciones de la paleta que no llegan al
+contraste mínimo (WCAG AA pide 4.5:1 para texto normal):
+
+| Dónde                           | Texto / fondo               | Contraste |
+| ------------------------------- | --------------------------- | --------- |
+| `AppButton` primary             | blanco sobre `primary`      | 1.61:1    |
+| `AppButton` warning             | `onWarning` sobre `warning` | 3.95:1    |
+| `CharacterCard`, estado Alive   | `success` sobre `surface`   | 2.75:1    |
+| `CharacterCard`, estado unknown | `warning` sobre `surface`   | 1.25:1    |
+
+Por ahora se reportan como advertencias (`a11y.test: 'todo'` en
+`.storybook/preview.tsx`). Cuando se ajuste la paleta, se pasa a `'error'` para
+que cualquier regresión haga fallar los tests.
+
+## Tipografía
+
+Fuente Inter, cargada con `expo-font` en la app y con `@font-face` acá.
+
+<Typeset
+  fontFamily={defaultTypography.headlineLarge.fontFamily}
+  fontWeight={700}
+  fontSizes={[
+    defaultTypography.displaySmall.fontSize,
+    defaultTypography.headlineLarge.fontSize,
+    defaultTypography.headlineMedium.fontSize,
+  ]}
+  sampleText="Wubba Lubba Dub Dub!"
+/>
+<Typeset
+  fontFamily={defaultTypography.titleLarge.fontFamily}
+  fontWeight={600}
+  fontSizes={[
+    defaultTypography.titleLarge.fontSize,
+    defaultTypography.labelLarge.fontSize,
+  ]}
+  sampleText="Explora el multiverso"
+/>
+<Typeset
+  fontFamily={defaultTypography.bodyLarge.fontFamily}
+  fontWeight={400}
+  fontSizes={[
+    defaultTypography.bodyLarge.fontSize,
+    defaultTypography.bodyMedium.fontSize,
+    defaultTypography.bodySmall.fontSize,
+  ]}
+  sampleText="Rick Sanchez, Human, Earth (C-137)"
+/>
+
+## Comandos
+
+| Comando                    | Qué hace                                                                   |
+| -------------------------- | -------------------------------------------------------------------------- |
+| `npm run storybook`        | Storybook web en http://localhost:6006                                     |
+| `npm run build-storybook`  | Genera el sitio estático en `storybook-static/`                            |
+| `npm run storybook:device` | Abre Storybook dentro de la app (Expo)                                     |
+| `npm run test:storybook`   | Corre todas las stories como tests (render, interacciones y accesibilidad) |
