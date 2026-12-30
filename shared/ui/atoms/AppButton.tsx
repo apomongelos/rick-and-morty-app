@@ -9,11 +9,27 @@ import { AppText } from './AppText';
 type ButtonVariant = 'primary' | 'secondary' | 'warning' | 'error';
 
 type Props = PressableProps & {
+  /** Texto del botón. */
   title: string;
+  /**
+   * Color semántico del botón. `primary` para la acción principal,
+   * `secondary` para acciones alternativas, `warning` para acciones que
+   * conviene revisar y `error` para acciones destructivas.
+   */
   variant?: ButtonVariant;
+  /** Estilos extra para el contenedor (márgenes, ancho, etc.). */
   style?: ViewStyle;
 };
 
+/**
+ * Botón base de la app. Acepta todas las props de `Pressable`
+ * (`onPress`, `disabled`, props de accesibilidad...).
+ *
+ * **Accesibilidad:** se anuncia como botón con el texto de `title` y avisa
+ * cuando está deshabilitado. Si el texto no alcanza para entender la acción
+ * (por ejemplo, solo un ícono), pasar `accessibilityLabel`. El área táctil
+ * mide al menos 48 px de alto.
+ */
 export const AppButton: React.FC<Props> = ({
   title,
   variant = 'primary',
@@ -56,7 +72,15 @@ export const AppButton: React.FC<Props> = ({
 
   return (
     <Pressable
-      style={[styles.button, { backgroundColor }, style]}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !!pressableProps.disabled }}
+      style={({ pressed }) => [
+        styles.button,
+        { backgroundColor },
+        pressed && styles.pressed,
+        pressableProps.disabled && styles.disabled,
+        style,
+      ]}
       {...pressableProps}
     >
       <AppText
@@ -76,5 +100,13 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 12,
     alignItems: 'center',
+  },
+  // Feedback al presionar
+  pressed: {
+    opacity: 0.8,
+    transform: [{ scale: 0.97 }],
+  },
+  disabled: {
+    opacity: 0.5,
   },
 });
