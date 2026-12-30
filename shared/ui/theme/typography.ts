@@ -167,11 +167,35 @@ export const createTypography = (cfg: TypographyConfig): TypographyScale =>
     },
   }) as const;
 
+// Cada peso de Inter es una familia aparte: para negrita hay que cambiar de
+// familia (p. ej. fontFamilies.bold), no alcanza con fontWeight: 'bold'.
+export const fontFamilies: TypographyConfig['fontFamily'] = {
+  regular: 'Inter-Regular',
+  medium: 'Inter-Medium',
+  semibold: 'Inter-SemiBold',
+  bold: 'Inter-Bold',
+};
+
 export const defaultTypography = createTypography({
-  fontFamily: {
-    regular: 'Inter-Regular',
-    medium: 'Inter-Medium',
-    semibold: 'Inter-SemiBold',
-    bold: 'Inter-Bold',
-  },
+  fontFamily: fontFamilies,
 });
+
+/**
+ * Escala tamaños e interlineados de toda la tipografía. En la app no hace
+ * falta: React Native ya aplica el tamaño de texto del sistema. Sirve para
+ * simular texto agrandado donde el sistema no lo aplica (Storybook web).
+ */
+export const scaleTypography = (
+  typography: TypographyScale,
+  factor: number
+): TypographyScale =>
+  Object.fromEntries(
+    Object.entries(typography).map(([variant, token]) => [
+      variant,
+      {
+        ...token,
+        fontSize: token.fontSize * factor,
+        lineHeight: token.lineHeight * factor,
+      },
+    ])
+  ) as TypographyScale;

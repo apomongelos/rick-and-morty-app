@@ -1,5 +1,7 @@
 import type { Character, Gender } from '@characters/domain/Character';
 
+import { defaultTypography } from '@shared/ui/theme/typography';
+
 // Navigation mocks
 export const mockNavigation = {
   navigate: jest.fn(),
@@ -25,12 +27,8 @@ export const mockTheme = {
     onSurface: '#111',
     surface: '#f5f5f5',
   },
-  typography: {
-    bodyMedium: { fontSize: 14 },
-    headlineMedium: { fontSize: 24 },
-    headlineLarge: { fontSize: 28 },
-    bodyLarge: { fontSize: 16 },
-  },
+  // Tipografía real: los componentes calculan alturas con sus lineHeight
+  typography: defaultTypography,
 };
 
 // Character data mocks
