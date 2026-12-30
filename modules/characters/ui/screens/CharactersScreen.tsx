@@ -41,6 +41,9 @@ export default function CharactersScreen() {
         ]}
       >
         <AppText
+          accessibilityRole="header"
+          // Sin el emoji: TalkBack lo leería como "platillo volador"
+          accessibilityLabel="Rick & Morty"
           style={[
             theme.typography.headlineMedium,
             { color: theme.colors.onPrimaryContainer, fontWeight: 'bold' },

@@ -32,6 +32,7 @@ export default function CharacterDetailScreen() {
             size="large"
             color={theme.colors.primary}
             testID="loading-indicator"
+            accessibilityLabel="Cargando personaje"
           />
         </View>
       </ScreenWrapper>
@@ -76,6 +77,7 @@ export default function CharacterDetailScreen() {
 
       <View style={styles.infoContainer}>
         <AppText
+          accessibilityRole="header"
           style={[
             theme.typography.headlineLarge,
             { color: theme.colors.onSurface, marginBottom: 16 },

@@ -10,12 +10,13 @@ import {
 } from 'react-native';
 
 import { AppText } from '@shared/ui/atoms/AppText';
+import { fontFamilies } from '@shared/ui/theme/typography';
 
 import type { Character } from 'modules/characters/domain/Character';
 
 import {
-  CHARACTER_ROW_HEIGHT,
   CharacterCard,
+  useCharacterRowHeight,
 } from '../molecules/CharacterCard';
 type Props = {
   data: Character[];
@@ -52,8 +53,9 @@ export const CharacterList: React.FC<Props> = ({
     onEndReached();
   }, [onEndReached, loadingMore]);
 
-  // Incluir separador en el cálculo del layout
-  const ITEM_HEIGHT_WITH_SEPARATOR = CHARACTER_ROW_HEIGHT + 12;
+  // Incluir separador en el cálculo del layout. La altura de la fila depende
+  // del tamaño de texto del sistema.
+  const ITEM_HEIGHT_WITH_SEPARATOR = useCharacterRowHeight() + 12;
 
   const getItemLayout = useCallback(
     (_: ArrayLike<Character> | null | undefined, index: number) => ({
@@ -65,7 +67,13 @@ export const CharacterList: React.FC<Props> = ({
   );
 
   const ListFooter = useMemo(
-    () => (loadingMore ? <ActivityIndicator style={styles.footer} /> : null),
+    () =>
+      loadingMore ? (
+        <ActivityIndicator
+          style={styles.footer}
+          accessibilityLabel="Cargando más personajes"
+        />
+      ) : null,
     [loadingMore]
   );
 
@@ -75,14 +83,24 @@ export const CharacterList: React.FC<Props> = ({
   );
 
   if (loading && data.length === 0) {
-    return <ActivityIndicator style={styles.center} testID="loading" />;
+    return (
+      <ActivityIndicator
+        style={styles.center}
+        testID="loading"
+        accessibilityLabel="Cargando personajes"
+      />
+    );
   }
 
   if (error && data.length === 0) {
     return (
       <View style={styles.errorBox}>
         <AppText style={styles.errorText}>{error}</AppText>
-        <AppText onPress={onRetry} style={styles.retry}>
+        <AppText
+          onPress={onRetry}
+          accessibilityRole="button"
+          style={styles.retry}
+        >
           Reintentar
         </AppText>
       </View>
@@ -132,6 +150,7 @@ const styles = StyleSheet.create({
   },
   retry: {
     color: 'royalblue',
+    fontFamily: fontFamilies.bold,
     fontWeight: 'bold',
   },
   footer: {

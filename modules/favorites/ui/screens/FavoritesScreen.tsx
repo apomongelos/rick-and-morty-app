@@ -35,6 +35,9 @@ export default function FavoritesScreen() {
         ]}
       >
         <AppText
+          accessibilityRole="header"
+          // Sin el emoji: TalkBack lo leería como "estrella"
+          accessibilityLabel="Mis Favoritos"
           style={[
             theme.typography.headlineMedium,
             { color: theme.colors.onSecondaryContainer, fontWeight: 'bold' },
@@ -56,6 +59,7 @@ export default function FavoritesScreen() {
       {favorites.length === 0 ? (
         <View style={styles.emptyStateContainer}>
           <AppText
+            accessibilityLabel="No tienes favoritos aún"
             style={[
               theme.typography.bodyLarge,
               { color: theme.colors.onSurface, textAlign: 'center' },
